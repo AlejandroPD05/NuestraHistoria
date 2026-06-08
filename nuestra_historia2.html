@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alba — Desde Mis Ojos</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night:#0a0a0f; --ink:#12121a; --dust:#1e1b2e;
+    --mauve:#8b5e6e; --rose:#c4849a; --blush:#e8b4c2;
+    --gold:#c9a96e; --cream:#f2e8d9; --fog:#d4c5b5;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--night);color:var(--cream);font-family:'Cormorant Garamond',Georgia,serif;overflow-x:hidden}
+  body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4}
+  ::-webkit-scrollbar{width:3px}
+  ::-webkit-scrollbar-track{background:var(--night)}
+  ::-webkit-scrollbar-thumb{background:var(--mauve);border-radius:2px}
+
+  /* HERO */
+  .hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:2rem}
+  .hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 40%,#2a1a2e 0%,var(--night) 70%)}
+  .hero-glow{position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(139,94,110,.15) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);animation:pulse 4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.6}50%{transform:translate(-50%,-50%) scale(1.15);opacity:1}}
+  .hero-content{position:relative;z-index:2;text-align:center}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+  .hero-date{font-family:'DM Mono',monospace;font-size:.7rem;letter-spacing:.3em;color:var(--mauve);text-transform:uppercase;margin-bottom:2rem;animation:fadeUp 1.4s .2s ease both}
+  .hero-title{font-size:clamp(3.5rem,10vw,8rem);font-weight:300;line-height:.9;letter-spacing:-.02em;margin-bottom:1.5rem;animation:fadeUp 1.4s .4s ease both}
+  .hero-title em{font-style:italic;color:var(--rose);display:block}
+  .hero-sub{font-family:'DM Mono',monospace;font-size:.75rem;letter-spacing:.2em;color:var(--fog);margin-bottom:4rem;animation:fadeUp 1.4s .6s ease both}
+  .hero-photos{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;animation:fadeUp 1.4s .8s ease both}
+  .ph{overflow:hidden}
+  .scroll-hint{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.25em;color:var(--mauve);text-transform:uppercase;animation:float 2s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-6px)}}
+
+  /* LAYOUT */
+  section{padding:8rem 2rem;max-width:900px;margin:0 auto}
+  .section-marker{font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.35em;color:var(--mauve);text-transform:uppercase;margin-bottom:1.5rem}
+  .section-marker span{color:var(--gold);margin-right:.5rem}
+  h2{font-size:clamp(2.5rem,6vw,4.5rem);font-weight:300;line-height:1.05;letter-spacing:-.02em;margin-bottom:2.5rem}
+  h2 em{font-style:italic;color:var(--rose)}
+  p{font-size:1.25rem;line-height:1.8;color:var(--fog);font-weight:300;max-width:680px}
+  p+p{margin-top:1.2rem}
+  .divider{width:100%;height:1px;background:linear-gradient(90deg,transparent,var(--mauve),transparent);opacity:.3}
+
+  /* MOMENT GRID */
+  .moment{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;padding:6rem 2rem;max-width:1000px;margin:0 auto}
+  .moment.reverse{direction:rtl}
+  .moment.reverse>*{direction:ltr}
+  .moment-photo{position:relative}
+  .moment-photo img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:6px;display:block;border:1px solid rgba(196,132,154,.15)}
+  .photo-date{position:absolute;bottom:-1.5rem;right:1rem;font-family:'DM Mono',monospace;font-size:.65rem;color:var(--gold);letter-spacing:.15em;background:var(--night);padding:.3rem .6rem;border:1px solid rgba(201,169,110,.3);border-radius:2px}
+  .moment-text h3{font-size:clamp(2rem,4vw,3rem);font-weight:300;line-height:1.1;margin-bottom:1.5rem}
+  .moment-text h3 em{font-style:italic;color:var(--rose)}
+  .moment-text p{font-size:1.1rem}
+
+  /* THOUGHT */
+  .thought-block{background:rgba(30,27,46,.6);border:1px solid rgba(139,94,110,.2);border-radius:8px;padding:1.5rem 2rem;margin-top:2rem;position:relative}
+  .thought-block::before{content:'"';font-size:5rem;color:var(--mauve);opacity:.3;position:absolute;top:-1rem;left:1rem;line-height:1;font-family:'Instrument Serif',serif}
+  .thought-label{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.3em;color:var(--gold);text-transform:uppercase;margin-bottom:.75rem}
+  .thought-text{font-style:italic;color:var(--cream);font-size:1.1rem;line-height:1.7}
+
+  /* CONVO */
+  .convo-wrap{max-width:900px;margin:0 auto;padding:0 2rem 4rem}
+  .convo-block{background:rgba(18,18,26,.9);border:1px solid rgba(139,94,110,.2);border-radius:12px;padding:2rem;margin:1.5rem 0;max-width:520px}
+  .convo-header{display:flex;align-items:center;gap:.75rem;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid rgba(139,94,110,.15)}
+  .convo-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--mauve),var(--rose));display:flex;align-items:center;justify-content:center;font-family:'Instrument Serif',serif;font-style:italic;font-size:.9rem;color:var(--cream);flex-shrink:0}
+  .convo-name{font-family:'DM Mono',monospace;font-size:.75rem;color:var(--cream);letter-spacing:.1em}
+  .convo-date-tag{font-family:'DM Mono',monospace;font-size:.6rem;color:var(--mauve);margin-left:auto}
+  .message{display:flex;margin-bottom:.7rem}
+  .message.mine{flex-direction:row-reverse}
+  .bubble{max-width:78%;padding:.65rem 1rem;border-radius:14px;font-size:.95rem;line-height:1.55;color:var(--cream)}
+  .message.hers .bubble{background:rgba(139,94,110,.22);border:1px solid rgba(139,94,110,.3);border-bottom-left-radius:4px}
+  .message.mine .bubble{background:rgba(30,27,46,.9);border:1px solid rgba(201,169,110,.2);border-bottom-right-radius:4px;color:var(--fog)}
+
+  /* MSG CARD */
+  .msg-card{background:rgba(18,18,26,.8);border:1px solid rgba(201,169,110,.25);border-radius:12px;padding:2.5rem;margin:2.5rem 0;max-width:680px;position:relative}
+  .msg-card::before{content:'"';font-size:6rem;color:var(--gold);opacity:.15;position:absolute;top:-1.5rem;left:1.5rem;line-height:1;font-family:'Instrument Serif',serif}
+  .msg-card-meta{font-family:'DM Mono',monospace;font-size:.6rem;color:var(--gold);letter-spacing:.2em;text-transform:uppercase;margin-bottom:1.2rem}
+  .msg-card-text{font-style:italic;color:var(--cream);font-size:1.15rem;line-height:1.8}
+
+  /* AUDIO */
+  .audio-bubble{background:rgba(18,18,26,.9);border:1px solid rgba(139,94,110,.3);border-radius:16px;padding:2rem 2.5rem;max-width:520px}
+  .audio-header{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem}
+  .audio-avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--mauve),var(--rose));display:flex;align-items:center;justify-content:center;font-family:'Instrument Serif',serif;font-style:italic;font-size:1.1rem;color:var(--cream);flex-shrink:0}
+  .audio-name{font-family:'DM Mono',monospace;font-size:.72rem;color:var(--cream);letter-spacing:.08em}
+  .audio-via{font-family:'DM Mono',monospace;font-size:.58rem;color:var(--mauve);margin-top:.2rem}
+  .audio-date-tag{font-family:'DM Mono',monospace;font-size:.58rem;color:var(--mauve);margin-left:auto}
+  .audio-player{display:flex;align-items:center;gap:1rem;background:rgba(139,94,110,.1);border:1px solid rgba(139,94,110,.2);border-radius:50px;padding:.75rem 1.2rem;margin-bottom:1.5rem}
+  .play-btn{width:34px;height:34px;border-radius:50%;background:var(--rose);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .2s}
+  .play-btn:hover{transform:scale(1.08)}
+  .waveform{flex:1;display:flex;align-items:center;gap:2px;height:28px}
+  .wave-bar{width:3px;border-radius:2px;background:var(--mauve);opacity:.6;animation:wavePulse var(--wd,1s) ease-in-out var(--wdl,0s) infinite}
+  @keyframes wavePulse{0%,100%{transform:scaleY(.4);opacity:.4}50%{transform:scaleY(1);opacity:.9}}
+  .audio-duration{font-family:'DM Mono',monospace;font-size:.62rem;color:var(--fog);flex-shrink:0}
+  .audio-transcript{font-style:italic;color:var(--fog);font-size:1.05rem;line-height:1.7;border-left:2px solid rgba(196,132,154,.3);padding-left:1rem;margin-bottom:1rem}
+  .audio-transcript strong{color:var(--rose);font-style:normal;font-weight:400}
+  .audio-note{font-family:'DM Mono',monospace;font-size:.6rem;color:var(--mauve)}
+
+  /* DUAL */
+  .dual{display:grid;grid-template-columns:1fr 1fr;gap:2rem;padding:5rem 2rem;max-width:1000px;margin:0 auto}
+  .dual-card{background:rgba(18,18,26,.6);border:1px solid rgba(139,94,110,.15);border-radius:8px;padding:2.5rem 2rem}
+  .dual-card h3{font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:1.5rem}
+  .dual-card blockquote{font-size:1.1rem;line-height:1.8;color:var(--fog);font-style:italic;font-weight:300}
+  .dual-card blockquote+blockquote{margin-top:1rem}
+
+  /* UNIQUE LIST */
+  .unique-list{list-style:none;padding:0;margin:2rem 0}
+  .unique-list li{display:flex;gap:1rem;align-items:flex-start;padding:1.25rem 0;border-bottom:1px solid rgba(139,94,110,.12);font-size:1.1rem;color:var(--fog);line-height:1.7}
+  .unique-list li::before{content:'✦';color:var(--gold);font-size:.7rem;flex-shrink:0;margin-top:.35rem}
+
+  /* NIGHTS */
+  .nights-section{text-align:center;padding:8rem 2rem;position:relative;overflow:hidden}
+  .nights-bg{position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 50%,rgba(30,27,46,.8) 0%,transparent 80%)}
+  .nights-counter{font-size:clamp(6rem,18vw,14rem);font-weight:300;color:var(--rose);line-height:1;letter-spacing:-.04em;position:relative;z-index:2}
+  .nights-label{font-family:'DM Mono',monospace;font-size:.75rem;letter-spacing:.3em;color:var(--mauve);text-transform:uppercase;margin-top:1rem;position:relative;z-index:2}
+  .stars{position:absolute;inset:0;overflow:hidden}
+  .star{position:absolute;width:2px;height:2px;background:var(--fog);border-radius:50%;animation:twinkle var(--dur,3s) ease-in-out var(--delay,0s) infinite}
+  @keyframes twinkle{0%,100%{opacity:.1}50%{opacity:.7}}
+
+  /* TIMELINE */
+  .timeline{border-left:1px solid rgba(139,94,110,.3);padding-left:2rem;margin-top:3rem}
+  .timeline-item{margin-bottom:2.5rem}
+  .timeline-item p{font-size:1.1rem}
+
+  /* CHART */
+  .chart-wrap{background:rgba(18,18,26,.6);border:1px solid rgba(139,94,110,.2);border-radius:12px;padding:3rem 2.5rem;margin-top:3rem}
+  .chart-inner{display:flex;align-items:flex-end;gap:1rem;height:220px;border-bottom:1px solid rgba(139,94,110,.3);border-left:1px solid rgba(139,94,110,.3);padding:0 1rem 0 .5rem}
+  .bar-group{display:flex;flex-direction:column;align-items:center;gap:.5rem;flex:1}
+  .bar{width:100%;border-radius:4px 4px 0 0;position:relative;cursor:default}
+  .bar-before{background:linear-gradient(180deg,rgba(139,94,110,.5),rgba(139,94,110,.2));height:38px;border:1px solid rgba(139,94,110,.4)}
+  .bar-during{background:linear-gradient(180deg,#c4849a,rgba(196,132,154,.35));height:195px;border:1px solid rgba(196,132,154,.5)}
+  .bar-after{background:linear-gradient(180deg,#c9a96e,rgba(201,169,110,.3));height:105px;border:1px solid rgba(201,169,110,.4)}
+  .bar-num{font-family:'DM Mono',monospace;font-size:.68rem;color:var(--fog);position:absolute;top:-1.6rem;left:50%;transform:translateX(-50%);white-space:nowrap}
+  .bar-label{font-family:'DM Mono',monospace;font-size:.6rem;color:var(--mauve);text-align:center;letter-spacing:.08em;line-height:1.5}
+  .chart-note{font-family:'DM Mono',monospace;font-size:.62rem;color:var(--mauve);margin-top:1.5rem;text-align:center;font-style:italic}
+
+  /* REDES */
+  .redes-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-top:2rem}
+  .redes-photo{aspect-ratio:1;object-fit:cover;border-radius:4px;border:1px solid rgba(196,132,154,.15);transition:all .3s ease;display:block}
+  .redes-photo:hover{transform:scale(1.02);border-color:var(--rose)}
+
+  /* CLOSING */
+  .closing{text-align:center;padding:10rem 2rem 8rem;position:relative;overflow:hidden}
+  .closing-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 70% at 50% 100%,rgba(139,94,110,.12) 0%,transparent 70%)}
+  .closing h2{font-size:clamp(3rem,8vw,6.5rem);text-align:center;max-width:800px;margin:0 auto 2rem}
+  .closing p{max-width:560px;margin:0 auto 3rem;text-align:center;font-size:1.2rem}
+  .signature{font-size:clamp(2.5rem,6vw,4.5rem);font-family:'Instrument Serif',serif;font-style:italic;color:var(--rose);opacity:.75;line-height:1.3}
+
+  .fullbleed-wrap{position:relative;overflow:hidden}
+  .fullbleed-wrap::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,var(--night) 0%,transparent 20%,transparent 80%,var(--night) 100%)}
+
+  .ph{background:linear-gradient(135deg,rgba(30,27,46,1) 0%,rgba(50,35,55,1) 100%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.5rem;border:1px dashed rgba(139,94,110,.35);border-radius:6px;color:var(--mauve);font-family:'DM Mono',monospace;font-size:.65rem;text-align:center;padding:1rem}
+
+  .fade-in{opacity:0;transform:translateY(24px);transition:opacity .9s ease,transform .9s ease}
+  .fade-in.visible{opacity:1;transform:translateY(0)}
+
+  @media(max-width:700px){
+    .moment{grid-template-columns:1fr;gap:2rem}
+    .moment.reverse{direction:ltr}
+    .dual{grid-template-columns:1fr}
+    .redes-grid{grid-template-columns:repeat(2,1fr)}
+    .hero-photos{display:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ HERO ══ -->
+<div class="hero">
+  <div class="hero-bg"></div><div class="hero-glow"></div>
+  <div class="hero-content">
+    <div class="hero-date">↳ 10 · nov · 2025 &nbsp;—&nbsp; 01 · ene · 2026 &nbsp;—&nbsp; y todo lo que vino después</div>
+    <h1 class="hero-title">Alba,<br><em>desde mis ojos</em></h1>
+    <p class="hero-sub">La historia que nunca te conté · Completa · Sin filtro</p>
+    <div class="hero-photos">
+      <div class="ph" style="width:100px;height:140px;padding:6px;box-sizing:border-box;"><img src="img/inicio/1.jpeg" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:6px;"></div>
+      <div class="ph" style="width:100px;height:140px;padding:6px;box-sizing:border-box;transform:rotate(-2deg) translateY(8px)"><img src="img/inicio/2.jpeg" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:6px;"></div>
+      <div class="ph" style="width:100px;height:140px;padding:6px;box-sizing:border-box;transform:rotate(1.5deg) translateY(-4px)"><img src="img/inicio/3.jpeg" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:6px;"></div>
+    </div>
+  </div>
+  <div class="scroll-hint">↓ desplázate ↓</div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══ 00 · BLAS Y SARAH ══ -->
+<section class="fade-in">
+  <div class="section-marker"><span>00</span> el origen</div>
+  <h2>Todo empezó con<br><em>Blas y Sarah</em></h2>
+  <p>Blas, mi antiguo mejor amigo, de Valencia, salía con Sarah. Sarah era tu mejor amiga. Sin esa cadena de personas, yo no te conocería. Nunca. A veces pienso en eso — que todo dependiera de que dos personas que ya no están juntas se conocieran antes que nosotros.</p>
+  <p>Lo mejor: cuando Blas me habló de ti, te describió como "la robanovios". Tenía razón.</p>
+  <div class="thought-block" style="margin-top:2rem">
+    <div class="thought-label">Lo que nunca le dije a Blas:</div>
+    <p class="thought-text">"No sabes el favor que me hiciste. No sé si alguna vez voy a encontrar la forma de decírtelo, pero ojalá lo sepas, aunque ya no seamos amigos."</p>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ 01 · EL AUDIO DE BLAS (antes del 10 nov) ══ -->
+<section class="fade-in">
+  <div class="section-marker"><span>01</span> antes de conocerte</div>
+  <h2>La primera vez<br>que <em>te escuché</em></h2>
+  <p>Ni siquiera tenía tu Instagram todavía. Fue Blas el que me puso en contacto contigo mediante un audio tuyo. En el que, sin que yo te hubiera dicho nada ni te conociera de nada, ya me estabas diciendo que no tenía ni idea de ligar.</p>
+  <p>Me reí. Pero por dentro me quedé pensando en la voz. En el tono. En que alguien que ni sabía quién era yo ya me daba caña así de tranquila. Y eso, sin saber muy bien por qué, me pareció lo más interesante que había escuchado en mucho tiempo.</p>
+  <p>Después de ese audio le pedí tu Instagram a Blas.</p>
+</section>
+
+<!-- Audio recreado -->
+<div class="convo-wrap fade-in">
+  <div class="audio-bubble">
+    <div class="audio-header">
+      <div class="audio-avatar">A</div>
+      <div>
+        <div class="audio-name">Alba</div>
+        <div class="audio-via">↳ vía móvil de Blas · antes del 10 nov</div>
+      </div>
+      <div class="audio-date-tag">13:18</div>
+    </div>
+    <div class="audio-player">
+      <button class="play-btn" onclick="togglePlay(this)">
+        <svg width="14" height="14" fill="var(--night)" viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg>
+      </button>
+      <div class="waveform" id="waveform"></div>
+      <span class="audio-duration">0:52</span>
+    </div>
+    <p class="audio-transcript">
+      "Vale de primeras no le contestes otra story porque por favor va a ser muy patético, dos, la chavala no te da bola, no te va a dar bola, I'm so sorry, y por favor no le vuelvas a hablar sería muy patético y además de verdad. Y encima le quieres dar bola tú, cuando le has preguntado tú, pero le has dado like tú, la has dejado en visto tú, es increíble, dios mío, nada de esta conversación tiene sentido... <strong>a mi me hacen eso y yo no vuelvo a dar bola, pero en absoluto eh.</strong>"
+    </p>
+  </div>
+  <div class="thought-block" style="margin-top:2.5rem;max-width:520px">
+    <div class="thought-label">Lo que pensé al escucharte por primera vez</div>
+    <p class="thought-text">"No sé quién eres. Pero qué borde."</p>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══ 02 · STALKEO (entre el audio y el 10 nov) ══ -->
+<div class="moment fade-in">
+  <div class="moment-photo">
+    <div class="ph" style="width:100%;aspect-ratio:3/4">
+      <video src="img/VideoPrimer.mp4" autoplay loop muted playsinline style="width:100%;height:100%;object-fit:cover;display:block;"></video>
+    </div>
+    <div class="photo-date">antes del 10 · NOV · 2025</div>
+  </div>
+  <div class="moment-text">
+    <div class="section-marker"><span>02</span> antes de que supieras que te miraba</div>
+    <h3>La primera vez<br>que <em>te stalkee</em></h3>
+    <p>Blas me dio tu Instagram después del audio. Una vez dentro no pude salir. Scrolleé bastante para atrás. Vi tus fotos, leí lo que ponías. Había algo en cómo te expresabas — directa, sin cortarte, con carácter — que encajaba exactamente con la voz que acababa de escuchar.</p>
+    <div class="thought-block">
+      <div class="thought-label">Lo que pensé mientras te stalkeba</div>
+      <p class="thought-text">"Es exactamente como sonaba. Y eso no pasa nunca."</p>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══ 03 · 10 NOV: PRIMER MENSAJE ══ -->
+<section class="fade-in">
+  <div class="section-marker"><span>03</span> 10 de noviembre de 2025 · 13:39</div>
+  <h2>El primer<br><em>mensaje</em></h2>
+  <p>A las 13:39 del 10 de noviembre de 2025 te mandé el primer mensaje en Instagram. No llevaba días con el perfil guardado ni dándole vueltas. Pero el audio me pareció tan de borde que tuve que actuar.</p>
+  <p>Y de ahí empezó una fase rara en la que yo intentaba y tú parecías borde. Del 10 de noviembre al 22 hubo algo, pero no del todo. Hasta el 23.</p>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ 03 · 10 NOV – 22 NOV: LA FASE BORDE ══ -->
+<section class="fade-in">
+  <div class="section-marker"><span>03</span> 10 de noviembre – 22 de noviembre</div>
+  <h2>Doce días<br><em>intentándolo</em></h2>
+  <p>Del 10 al 22 de noviembre hubo conversación, pero tú parecías borde. Yo seguía intentándolo igual. No porque fuera tonto — bueno, quizás un poco — sino porque ya había algo que no me dejaba soltar.</p>
+  <p>Doce días mandando mensajes sabiendo que la respuesta iba a ser fría. Y mandándolos igualmente.</p>
+  <div class="thought-block" style="margin-top:2rem">
+    <div class="thought-label">Lo que pensaba cada vez que contestabas tarde o seco</div>
+    <p class="thought-text">"No pasa nada. Sigo."</p>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ 04 · 23 NOV: CUANDO TODO CAMBIÓ ══ -->
+<section class="fade-in">
+  <div class="section-marker"><span>04</span> 23 de noviembre de 2025</div>
+  <h2>El día que<br><em>empezaste a ser tú</em></h2>
+  <p>El 23 de noviembre algo cambió. Empezamos a hablar de verdad por Instagram — sin bordes, sin distancia. Por primera vez sentí que estabas al otro lado de la pantalla siendo tú, no poniendo una cara.</p>
+  <p>No sé qué pasó exactamente ese día. Solo sé que a partir de ahí ya no podía parar de pensar en ti.</p>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ 05 · 28 NOV: PRIMER WHATSAPP ══ -->
+<section class="fade-in">
+  <div class="section-marker"><span>05</span> 28 de noviembre de 2025 · 9:54</div>
+  <h2>El primer WhatsApp:<br><em>"Ola" → "Adiós"</em></h2>
+  <p>Primer mensaje en WhatsApp. Escribí "Ola". Tu respuesta fue "Adiós". Con toda la naturalidad del mundo. Me quedé mirando la pantalla sin saber si reírme o irme a casa. Me reí. Era exactamente la energía que esperaba y eso, lejos de asustarme, me gustó todavía más.</p>
+</section>
+
+<div class="convo-wrap fade-in">
+  <div class="convo-block">
+    <div class="convo-header">
+      <div class="convo-avatar">A</div>
+      <span class="convo-name">Alba (mi)Amor Sánchez 💚</span>
+      <span class="convo-date-tag">28 nov · 9:54</span>
+    </div>
+    <div class="message mine"><div class="bubble">Ola</div></div>
+    <div class="message hers"><div class="bubble">Adiós</div></div>
+    <div class="message mine"><div class="bubble">Ya empezamos</div></div>
+    <div class="message mine"><div class="bubble" style="padding:0; overflow:hidden; background:transparent; border:none;">
+      <img src="img/gif/rats-fighting-rat.gif" style="width:100%; max-width:200px; border-radius:12px; display:block; border:1px solid rgba(201,169,110,.2);">
+    </div></div>
+    <div class="message hers"><div class="bubble">Si JAJAJAJA</div></div>
+    <div class="message hers"><div class="bubble" style="padding:0; overflow:hidden; background:transparent; border:none;">
+      <img src="img/gif/Happy Dog GIF by GONRYON._.O.gif" style="width:100%; max-width:200px; border-radius:12px; display:block; border:1px solid rgba(139,94,110,.3);">
+    </div></div>
+    <div class="message mine"><div class="bubble">Mismo baile diferente tamaño</div></div>
+    <div class="message mine"><div class="bubble">Fiel a tus principios bien ahí JAJSJA</div></div>
+    <div class="message hers"><div class="bubble">DE BAILES TENGO MUCHOS</div></div>
+    <div class="message hers"><div class="bubble">Y ME ENCANTAN TODOS</div></div>
+    <div class="message mine"><div class="bubble">A ver a ver</div></div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══ 06 · 1 DIC: PRIMERA VIDEOLLAMADA + PRIMEROS "ME GUSTAS" ══ -->
+<section class="fade-in">
+  <div class="section-marker"><span>06</span> 1 de diciembre de 2025 · 20:28</div>
+  <h2>La primera<br><em>videollamada</em></h2>
+  <p>A las 20:28 de la noche del 1 de diciembre arranqué la primera videollamada. Duraron 55 minutos. Cuando colgué ya no había vuelta atrás.</p>
+  <p>Ese mismo día me dijiste que te gustaba. Y yo te dije que tú a mí. Al menos eso lo habíamos resuelto.</p>
+  <p>A las 23:30 de esa noche te mandé por WhatsApp el primer "te quiero a ti". Sin que hubiera habido una conversación que lo pidiera especialmente. Simplemente porque era verdad y quería que lo supieras.</p>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ 07 · 2 DIC: DESTINO + ANILLO ══ -->
+<section class="fade-in">
+  <div class="section-marker"><span>07</span> 2 de diciembre de 2025 · 16:07</div>
+  <h2>Tú: "El destino<br>no nos quiere juntos."<br><em>Yo:</em></h2>
+</section>
+
+<div class="convo-wrap fade-in">
+  <div class="convo-block">
+    <div class="convo-header">
+      <div class="convo-avatar">A</div>
+      <span class="convo-name">Instagram DMs</span>
+      <span class="convo-date-tag">2 dic · 16:07</span>
+    </div>
+    <div class="message hers"><div class="bubble">Eso suena a que el destino no nos quiere juntos xd</div></div>
+    <div class="message mine"><div class="bubble">Pues quiero cambiar el destino.</div></div>
+    <div class="message mine"><div class="bubble">Y si para eso tengo que mover cielo y tierra se quebrarán los pilares del mundo antes de que me rinda.</div></div>
+    <div class="message hers"><div class="bubble">Joder</div></div>
+    <div class="message hers"><div class="bubble">Mecagoencima</div></div>
+    <div class="message hers"><div class="bubble">Eres increíble</div></div>
+    <div class="message mine"><div class="bubble">Aprendo de ti a diario</div></div>
+  </div>
+</div>
+
+<div class="convo-wrap fade-in" style="padding-top:0">
+  <div class="convo-block">
+    <div class="convo-header">
+      <div class="convo-avatar">A</div>
+      <span class="convo-name">Instagram DMs</span>
+      <span class="convo-date-tag">2 dic · 16:58</span>
+    </div>
+    <div class="message mine"><div class="bubble">Cuándo te puedo poner el anillo?</div></div>
+    <div class="message hers"><div class="bubble">Por??</div></div>
+    <div class="message hers"><div class="bubble">Qué dius?</div></div>
+    <div class="message mine"><div class="bubble">Mírate, eres todo lo que está bien</div></div>
+    <div class="message hers"><div class="bubble">Tonterías</div></div>
+    <div class="message mine"><div class="bubble">Ya te lo demostraré ya</div></div>
+  </div>
+  <div class="thought-block" style="max-width:520px;margin-top:0">
+    <div class="thought-label">Nota: esto fue el segundo día de videollamadas</div>
+    <p class="thought-text">"Llevábamos dos días hablando de verdad. Y yo ya estaba pensando en el anillo. Eso creo que lo dice todo."</p>
+  </div>
+</div>
+
+<!-- Las videollamadas de ese día -->
+<section class="fade-in" style="padding-top:2rem;padding-bottom:4rem">
+  <p style="font-family:'DM Mono',monospace;font-size:.75rem;letter-spacing:.1em;color:var(--mauve)">
+    → Ese mismo 2 de diciembre hicimos tres videollamadas más: 97 minutos, 62 minutos y 131 minutos.<br>
+    → En total: más de <strong style="color:var(--gold)">5 horas y media</strong> hablando en un solo día, más las 55 del día anterior.<br>
+    → Eran las 12 de la noche y ninguno colgaba.
+  </p>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ 08 · 3 DIC: PRIMER "ME ENCANTAS" DE ALBA ══ -->
+<section class="fade-in">
+  <div class="section-marker"><span>08</span> 3 de diciembre de 2025 · 12:35</div>
+  <h2>La primera vez<br>que dijiste<br><em>"me encantas"</em></h2>
+</section>
+
+<div class="convo-wrap fade-in">
+  <div class="convo-block">
+    <div class="convo-header">
+      <div class="convo-avatar">A</div>
+      <span class="convo-name">Instagram DMs</span>
+      <span class="convo-date-tag">3 dic · 10:25 → 12:35</span>
+    </div>
+    <div class="message mine"><div class="bubble">No hay chisme. El chisme es que me encantas. Y ya.</div></div>
+    <div class="message mine"><div class="bubble">Igual que ayer y antes de ayer. Y seguramente igual que mañana.</div></div>
+    <div class="message hers"><div class="bubble">Mi amor…..</div></div>
+    <div class="message mine"><div class="bubble">La canción dice: "la encontré, sin ella soy un desastre". Y creo que era bonito.</div></div>
+    <div class="message mine"><div class="bubble">Esa canción lleva tu nombre.</div></div>
+    <div class="message hers"><div class="bubble">Me encantas</div></div>
+    <div class="message mine"><div class="bubble">Tú a mi más <3 </div></div>
+    <div class="message hers"><div class="bubble">No tanto como tú a mí xd</div></div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══ 09 · 4 DIC: EL MENSAJE DORMIDA ══ -->
+<section class="fade-in">
+  <div class="section-marker"><span>09</span> 4 de diciembre de 2025 · 0:37</div>
+  <h2>El mensaje que mandé<br><em>mientras dormías</em></h2>
+  <p>Me esperé a que te durmieras. Sabía que si seguía habiendo conversación no ibas a hacerlo, y tenías que dormir. Cuando vi que ya no contestabas, escribí esto y lo mandé.</p>
+</section>
+
+<div class="convo-wrap fade-in">
+  <div class="msg-card">
+    <div class="msg-card-meta">Alejandro · WhatsApp · 4 dic 2025 · 0:37</div>
+    <p class="msg-card-text">"Quería esperar a que estuvieras dormida porque si no íbamos a seguir hablando y tienes que dormir, Alba, me gustas un montón y cada día que pasa me gustas más, no sé cómo lo haces, pero se te da muy bien.<br><br>Y, como hemos hablado en llamada antes, me encanta lo que estamos construyendo, gracias por hacerme sentir así de bien y así de tranquilo contigo."</p>
+  </div>
+  <div class="thought-block" style="max-width:520px">
+    <div class="thought-label">Lo que pensé antes de mandarlo</div>
+    <p class="thought-text">"Si lo mando ahora no va a leerlo hasta mañana. Pero necesito que lo sepa. Solo para que lo tengas, sin que haya respuesta que gestionar esta noche."</p>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══ 10 · 5 DIC: PRIMER BESO / PRIMERA VEZ EN PERSONA ══ -->
+<div class="moment reverse fade-in">
+  <div class="moment-photo">
+    <div class="ph" style="width:100%;aspect-ratio:3/4">
+      <img src="img/PrimeraNoche.jpeg" style="width:100%;height:100%;object-fit:cover;display:block;">
+    </div>
+    <div class="photo-date">6 · DIC · 2025</div>
+  </div>
+  <div class="moment-text">
+    <div class="section-marker"><span>10</span> la primera vez que te vi</div>
+    <h3>Madrid.<br><em>La salida del garaje.<br>Hasta las 5 am.</em></h3>
+    <p>A Sarah se le escapó la sorpresa pero igual me hizo mucha ilusión. No terminé de creerme que vinieras — según tú estabas trabajando. Cuando te vi ahí escondida en la salida del garaje pensé que eras Blas.</p>
+    <p>Fuimos al centro esa noche. Hablamos hasta las cinco de la mañana. Solo quería escucharte, no quería silencio. El segundo día fuimos a ver las luces de Navidad. Las terminé viendo reflejadas en tus ojos.</p>
+    <div class="thought-block">
+      <div class="thought-label">Lo que nadie sabe que pensé</div>
+      <p class="thought-text">"Si esta chica tiene la misma energía en persona que en todos esos audios y mensajes, no voy a saber qué hacer conmigo mismo. Y ya veo que sí la tiene."</p>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══ 11 · 6 DIC: PRIMERA NOCHE JUNTOS ══ -->
+<div class="moment fade-in">
+  <div class="moment-photo">
+    <div class="ph" style="width:100%;aspect-ratio:3/4">
+      <img src="img/SegundaNoche.jpeg" style="width:100%;height:100%;object-fit:cover;display:block;">
+    </div>
+    <div class="photo-date">6 · DIC · 2025</div>
+  </div>
+  <div class="moment-text">
+    <div class="section-marker"><span>11</span> la primera noche</div>
+    <h3>La primera vez que<br><em>dormimos juntos</em></h3>
+    <p>No dormí. O casi no. No porque no pudiera sino porque no quería perderme nada. Estabas dormida y yo seguía despierto con tu peso apoyado en algún sitio entre mi hombro y mi pecho.</p>
+    <p>A las cinco de la mañana todavía estaba ahí. Igual de despierto. Igual de contento de estarlo.</p>
+    <div class="thought-block">
+      <div class="thought-label">Lo que sentí esa noche, en silencio</div>
+      <p class="thought-text">"Aquí es. Esta es la persona. No sé cuándo pasó exactamente, pero ya pasó y ya no tiene marcha atrás."</p>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══ 12 · 8 DIC: MI MUJER + LA CANCIÓN ══ -->
+<section class="fade-in">
+  <div class="section-marker"><span>12</span> 8 de diciembre de 2025</div>
+  <h2>El día que<br><em>te puse "Mi mujer"</em></h2>
+  <p>El 8 de diciembre cambié tu nombre en el chat de Instagram. Pasaste de "Alba ✨" a "Mi mujer 💚". Nadie te lo dijo ese día. Pero estaba ahí.</p>
+  <p>Ese mismo día te mandé el mensaje de la canción — el de "te llevaría a casa da igual si está a 15 minutos o a 55 años bajando la carretera, que lo arriesgaría todo, que en esta y todas las vidas elegiría lo mismo". Me dijiste que llorabas. Respondí "Actualicen la biblia que ha ocurrido un evento histórico". Luego te dije que te quería mucho.</p>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ 13 · ELLA DIJO / YO PENSÉ ══ -->
+<div style="max-width:900px;margin:0 auto;padding:2rem 2rem 0">
+  <div class="section-marker fade-in"><span>13</span> conversaciones reales</div>
+  <h2 class="fade-in">Ella dijo.<br><em>Yo pensé.</em></h2>
+</div>
+
+<div class="dual fade-in">
+  <div class="dual-card">
+    <h3>↳ Lo que dijiste tú, Alba</h3>
+    <blockquote>"Eso suena a que el destino no nos quiere juntos xd"</blockquote>
+    <blockquote>"Adiós." (primer WhatsApp)</blockquote>
+    <blockquote>"Me encantas"</blockquote>
+    <blockquote>"Mi amigo el menos enamorado"</blockquote>
+    <blockquote>"Happy wife, happy life"</blockquote>
+    <blockquote>"Que sepas que estos seremos cuando vivamos juntos"</blockquote>
+  </div>
+  <div class="dual-card">
+    <h3>↳ Lo que pensé yo</h3>
+    <blockquote>"Llevas razón, pero no me importa. Voy a cambiar el destino."</blockquote>
+    <blockquote>"Otra vez igual de borde, no esperaba menos."</blockquote>
+    <blockquote>"Yo a ti desde hace semanas. Solo que no te lo había dicho aún."</blockquote>
+    <blockquote>"Oye, que aquí el enamorado tiene nombre."</blockquote>
+    <blockquote>"Exactamente así lo veo yo también."</blockquote>
+    <blockquote>"No sabes lo mucho que quiero exactamente eso."</blockquote>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══ 14 · 17 DIC: PRIMER "TE QUIERO" DE ALBA ══ -->
+<section class="fade-in">
+  <div class="section-marker"><span>14</span> 17 de diciembre de 2025 · 1:49</div>
+  <h2>La primera vez que<br><em>tú me dijiste<br>"te quiero"</em></h2>
+  <p>Fue en Instagram, a la 1:49 de la mañana del 17 de diciembre. Nada extraordinario rodeándolo. Solo "Tequiero 💚" en medio de una conversación. Yo contesté "Y yo a ti miamorrrr".</p>
+  <p>Por fuera parecía un mensaje más. Por dentro guardé ese momento como uno de los importantes.</p>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ 15 · NOCHES EN VELA ══ -->
+<div class="nights-section fade-in">
+  <div class="stars" id="stars"></div>
+  <div class="nights-bg"></div>
+  <div style="position:relative;z-index:2">
+    <div class="section-marker" style="text-align:center;margin-bottom:1rem"><span>15</span> del 10 de noviembre al 1 de enero</div>
+    <div class="nights-counter" id="nightsNum">0</div>
+    <div class="nights-label">noches sin dormir pensando en ti</div>
+    <p style="text-align:center;max-width:520px;margin:2rem auto 0;font-style:italic;opacity:.7;font-size:1.1rem;color:var(--fog)">
+      Cerraba los ojos y aparecías. Escribía mensajes a las dos de la mañana que borraba antes de mandar. Revisaba si habías subido algo nuevo. Si habías estado activa hace poco. Buscaba señales donde probablemente no había ninguna. Y al día siguiente lo volvía a hacer.
+    </p>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══ 16 · 20 DIC: "PODRÍA VIVIR SIN TI" ══ -->
+<section class="fade-in">
+  <div class="section-marker"><span>16</span> 20 de diciembre de 2025 · 17:22</div>
+  <h2>Cómo te dije<br><em>lo que no sabía<br>cómo decir</em></h2>
+</section>
+
+<div class="convo-wrap fade-in">
+  <div class="msg-card">
+    <div class="msg-card-meta">Alejandro · WhatsApp · 20 dic 2025 · 17:22</div>
+    <p class="msg-card-text">"He estado pensando en estos días, desde que empezamos a hablar, y quiero decirte que podría vivir sin ti, no te necesito para vivir, pero no quiero, porque la vida desde aquel día es más bonita.<br><br>Puedes vivir sin ver colores y sin saborear la comida. Pero eso, ¿realmente es vivir?"</p>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══ 17 · 27 DIC: LA CARTA + MI HOMBRE ══ -->
+<section class="fade-in">
+  <div class="section-marker"><span>17</span> 27 de diciembre de 2025</div>
+  <h2>La letra que<br><em>llevaba tu nombre</em></h2>
+  <p>El 27 de diciembre te traduje la letra de una canción que te había mandado. "Alguien me dijo que a ella le gusta leer, que no paga impuestos, le encanta cantar pero cree que no sabe brillar en la oscuridad, y nunca te tomará de la mano si tú no le entregas cosas reales."</p>
+  <p>Me dijiste que me querías y que casi lloraste. Me pediste que no te dijera cosas bonitas hasta que estuvieras en casa.</p>
+  <p>Ese mismo día pusiste mi nombre en instagram como "Mi hombre 💚".</p>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ 18 · 29 DIC: "ME MUERO POR TI" ══ -->
+<section class="fade-in">
+  <div class="section-marker"><span>18</span> 29 de diciembre de 2025 · 8:11</div>
+  <h2>Cómo suena<br><em>estar enamorado</em></h2>
+</section>
+
+<div class="convo-wrap fade-in">
+  <div class="msg-card">
+    <div class="msg-card-meta">Álex · Instagram DMs · 29 dic 2025 · 8:11</div>
+    <p class="msg-card-text">"No es que me muera por ti, es que me muero por ti, sin ti, por verte, por quererte..."</p>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══ 19 · 31 DIC: "ESTA SUPERMODELO" ══ -->
+<section class="fade-in">
+  <div class="section-marker"><span>19</span> 31 de diciembre de 2025 · 0:20</div>
+  <h2>Por qué te subo<br><em>a redes sociales</em></h2>
+  <p>Tú me preguntabas por qué lo hacía. Una vez, en Nochevieja a las 12:20 de la noche, te lo expliqué sin querer traduciendo un tiktok.</p>
+</section>
+
+<div class="convo-wrap fade-in">
+  <div class="msg-card">
+    <div class="msg-card-meta">Álex · Instagram DMs · 31 dic 2025 · 0:20</div>
+    <p class="msg-card-text">"Me encanta estar en público con mi novia. Es como sisi, esta supermodelo ha escogido a este idiota."</p>
+  </div>
+  <div class="thought-block" style="max-width:520px;margin-top:0">
+    <div class="thought-label">Lo que la gente no sabe cuando ve las fotos</div>
+    <p class="thought-text">"Que antes de publicar cada una me paro unos segundos pensando si te va a gustar cómo saliste. Eso no lo había hecho nunca."</p>
+  </div>
+</div>
+
+<!-- Galería -->
+<section class="fade-in" style="max-width:900px;padding-top:2rem">
+  <div class="redes-grid">
+    <div class="ph redes-photo" style="padding:0; position:relative;">
+      <img src="img/carrusel/1.webp" style="width:100%; height:100%; object-fit:cover; display:block;">
+      <small style="position:absolute; bottom:8px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.6); color:#fff; padding:2px 6px; border-radius:4px; font-size:0.6rem; white-space:nowrap;"></small>
+    </div>
+    <div class="ph redes-photo" style="padding:0; position:relative;">
+      <img src="img/carrusel/2.webp" style="width:100%; height:100%; object-fit:cover; display:block;">
+      <small style="position:absolute; bottom:8px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.6); color:#fff; padding:2px 6px; border-radius:4px; font-size:0.6rem; white-space:nowrap;"></small>
+    </div>
+    <div class="ph redes-photo" style="padding:0; position:relative;">
+      <img src="img/carrusel/3.webp" style="width:100%; height:100%; object-fit:cover; display:block;">
+      <small style="position:absolute; bottom:8px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.6); color:#fff; padding:2px 6px; border-radius:4px; font-size:0.6rem; white-space:nowrap;"></small>
+    </div>
+    <div class="ph redes-photo" style="padding:0; position:relative;">
+      <img src="img/carrusel/4.jpg" style="width:100%; height:100%; object-fit:cover; display:block;">
+      <small style="position:absolute; bottom:8px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.6); color:#fff; padding:2px 6px; border-radius:4px; font-size:0.6rem; white-space:nowrap;"></small>
+    </div>
+    <div class="ph redes-photo" style="padding:0; position:relative;">
+      <img src="img/carrusel/5.jpg" style="width:100%; height:100%; object-fit:cover; display:block;">
+      <small style="position:absolute; bottom:8px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.6); color:#fff; padding:2px 6px; border-radius:4px; font-size:0.6rem; white-space:nowrap;"></small>
+    </div>
+    <div class="ph redes-photo" style="padding:0; position:relative;">
+      <img src="img/carrusel/6.webp" style="width:100%; height:100%; object-fit:cover; display:block;">
+      <small style="position:absolute; bottom:8px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.6); color:#fff; padding:2px 6px; border-radius:4px; font-size:0.6rem; white-space:nowrap;"></small>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ 20 · 31 DIC: 0°C AMANECER ══ -->
+<section class="fade-in">
+  <div class="section-marker"><span>20</span> 31 de diciembre de 2025 · 8:24</div>
+  <h2>Me levanté a las 8.<br><em>Hacía 0 grados.</em></h2>
+  <p>Habíamos dicho que no hacían falta esas cosas. Me levanté igual y te mandé fotos del amanecer el día de Nochevieja. Cuando me preguntaste "Dijimos que no hacían falta", te contesté "Ya. Pero desdecuándo hago caso".</p>
+  <p>No lo hice para impresionarte. Lo hice porque quería que ese amanecer lo vieras tú. Y porque así podíamos hablar más. Win win.</p>
+</section>
+
+<div class="convo-wrap fade-in">
+  <div class="convo-block">
+    <div class="convo-header">
+      <div class="convo-avatar">A</div>
+      <span class="convo-name">Alba (mi)Amor Sánchez 💚</span>
+      <span class="convo-date-tag">31 dic · 8:24</span>
+    </div>
+    <div class="message hers"><div class="bubble">ENSERIO?</div></div>
+    <div class="message hers"><div class="bubble">Amor</div></div>
+    <div class="message hers"><div class="bubble">Dijimos que no hacían falta</div></div>
+    <div class="message mine"><div class="bubble">Ya. Pero desdecuándo hago caso?</div></div>
+    <div class="message hers"><div class="bubble">Amorrr 💚</div></div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══ 21 · 1 ENE 2026: NOVIOS ══ -->
+<section class="fade-in">
+  <div class="section-marker"><span>21</span> 1 de enero de 2026</div>
+  <h2>Empezamos el año<br><em>siendo nosotros</em></h2>
+  <p>El 30 de diciembre te pregunté si querías que fuéramos. Antes habíamos hablado de eso. Me dijiste "PASO DE TU CARA" y me mandaste un sticker. Entendí que debía ir a tu casa a pasar la nochevieja contigo y pedirte salir sí.</p>
+  <p>El 1 de enero, a las 00:55 Empezamos el año juntos. No como algo que iba a pasar — como algo que decidimos que así fuera.</p>
+  <p>El 6 de enero me mandaste un mensaje que decía "AMOR QUE SOMOS NOVIOS". Eso fue lo mejor.</p>
+</section>
+
+<div class="convo-wrap fade-in">
+  <div class="msg-card">
+    <div class="msg-card-meta">Alejandro · WhatsApp · 8 enero 2026 · 0:30</div>
+    <p class="msg-card-text">"Aunque solo llevemos una semana de novios y apenas tres meses conociéndonos, hay cosas que no necesitan tiempo, y tú eres una de ellas.<br><br>Desde que llegaste, todo en mí entendió que eras hogar, calma y fuego al mismo tiempo. Hoy, mañana y en todas las vidas que nos queden por vivir, me encantaría tener la oportunidad de elegirte, encontrarte y amarte, incluso cuando el tiempo ya no exista."</p>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ══ 22 · GRÁFICA ══ -->
+<section class="fade-in" style="max-width:800px">
+  <div class="section-marker"><span>22</span> datos que nunca te diré en voz alta</div>
+  <h2>Una gráfica honesta<br><em>(muy honesta)</em></h2>
+  <p>Porque los números también cuentan historias. Y esta historia merece honestidad total, como las veces que te imagino desnuda.</p>
+  <div class="chart-wrap">
+    <div class="chart-inner">
+      <div class="bar-group"><div class="bar bar-before"><span class="bar-num">Normal</span></div><div class="bar-label">Los primeros<br> días de conocerte</div></div>
+      <div class="bar-group"><div class="bar bar-during"><span class="bar-num">Preocupante</span></div><div class="bar-label">Nov – Dic 2025<br>enamorándome</div></div>
+      <div class="bar-group"><div class="bar bar-after"><span class="bar-num">Baja la media</span></div><div class="bar-label">Cada día <br> más enamorado</div></div>
+    </div>
+    <p class="chart-note">* unidades: pensamientos de calidad por semana · fuente: yo mismo</p>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ 23 · CONTIGO Y CON NADIE MÁS ══ -->
+<section class="fade-in">
+  <div class="section-marker"><span>23</span> lo que es solo tuyo</div>
+  <h2>Lo que hago contigo<br><em>que con nadie más</em></h2>
+  <ul class="unique-list">
+    <li>Me levanto a las 8 de la mañana con 0 grados a hacerte una foto del amanecer. No porque haya que hacerlo. Porque me apetece que lo veas tú.</li>
+    <li>Nunca había esperado a que alguien se durmiera para mandarle un mensaje. Contigo lo hice. Necesitaba que lo supieras pero sin que hubiera respuesta esa noche.</li>
+    <li>A las 4 de la mañana del 2 de diciembre llevábamos horas hablando y ninguno de los dos colgaba. Así empezó esto. Así sigue.</li>
+    <li>Contigo puedo quedarme en silencio sin que me parezca incómodo. El silencio contigo se siente como algo compartido.</li>
+    <li>Desde que te conozco me fijo en cosas que antes pasaba por alto. Y lo primero que pienso siempre es "se lo tengo que contar a Alba".</li>
+    <li>Nunca había querido que alguien se quedara. Contigo lo que quiero es exactamente lo contrario.</li>
+    <li>El día que te vi por primera vez en ese garaje y vi las luces de Navidad reflejadas en tus ojos pensé que no había nada más bonito en el mundo. Sigo pensando lo mismo.</li>
+  </ul>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ 24 · CÓMO ME ENAMORÉ ══ -->
+<section class="fade-in">
+  <div class="section-marker"><span>24</span> el proceso</div>
+  <h2>Cómo me<br><em>enamoré de ti</em></h2>
+  <p>No fue un momento. Fue una acumulación de cosas pequeñas que juntas se convirtieron en algo que ya no podía ignorar.</p>
+
+  <div style="border-left:1px solid rgba(139,94,110,.3);padding-left:2rem;margin-top:3rem">
+    <div class="timeline-item">
+      <div class="section-marker"><span>→</span> Antes del 10 de noviembre</div>
+      <p>Ni te conocía ni sabía quién eras.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="section-marker"><span>→</span> 10 de noviembre · el audio</div>
+      <p>Cuando escuché tu voz por primera vez diciéndome que no sabía ligar. Ni me conocías y ya tenías razón. Y lo decías con esa energía. Ahí empezó todo.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="section-marker"><span>→</span> 23 de noviembre</div>
+      <p>Cuando de repente estabas al otro lado siendo tú. Sin ser borde, sin distancia. Y ya no pude parar de pensar en ti.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="section-marker"><span>→</span> 28 de noviembre · "Adiós"</div>
+      <p>Cuando me respondiste "Adiós" al primer WhatsApp y entendí que eras exactamente como esperaba que fueras.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="section-marker"><span>→</span> 1 de diciembre · 20:28</div>
+      <p>Primera videollamada. 55 minutos. Cuando colgamos yo ya sabía que estaba en un lío serio.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="section-marker"><span>→</span> 2 de diciembre · "¿Cuándo te puedo poner el anillo?"</div>
+      <p>Llevábamos dos días de videollamadas. Y yo ya estaba pensando en el anillo. Eso creo que lo dice todo.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="section-marker"><span>→</span> 4 de diciembre · 0:37</div>
+      <p>Cuando esperé a que estuvieras dormida para decirte que me gustabas sin que hubiera vuelta de hoja.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="section-marker"><span>→</span> 6 de diciembre · el garaje de Madrid</div>
+      <p>Cuando apareciste ahí escondida y vi las luces de Navidad reflejadas en tus ojos y hablamos hasta las cinco de la mañana.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="section-marker"><span>→</span> La primera noche juntos</div>
+      <p>Cuando estabas dormida y yo seguía despierto y en vez de querer irme quería que aquello no acabara. Ahí lo supe del todo.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="section-marker"><span>→</span> 1 de enero de 2026 · 00:55</div>
+      <p>Cuando empezó el año y cuando supe que lo empezábamos juntos, como pareja oficial.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══ CIERRE ══ -->
+<div class="closing fade-in">
+  <div class="closing-bg"></div>
+  <div style="position:relative;z-index:2">
+    <div class="section-marker" style="text-align:center"><span>fin</span> · o más bien el principio</div>
+    <h2>Todo esto eres<br><em>tú para mí, Alba</em></h2>
+    <p>Empezó con un audio en el móvil de Blas en el que me decías que no sabía ligar. Tenías razón. No sabía. Pero de alguna manera funcionó. Y hay cosas que no te había dicho, no porque no las sintiera, sino porque no encontraba el momento o porque me daba miedo que sonaran demasiado. Esta página es el intento.<br><br>No cambies nada. Gracias por ser exactamente como eres desde el primer segundo.</p>
+    <div class="signature">con todo,<br>Alejandro</div>
+  </div>
+</div>
+
+<script>
+  // Fade in
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } });
+  }, {threshold:.1});
+  document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+
+  // Stars
+  const st = document.getElementById('stars');
+  for(let i=0;i<80;i++){
+    const s=document.createElement('div'); s.className='star';
+    s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;--dur:${2+Math.random()*4}s;--delay:${Math.random()*3}s;opacity:${Math.random()*.5+.1}`;
+    st.appendChild(s);
+  }
+
+  // Waveform
+  const wf=document.getElementById('waveform');
+  [20,35,18,50,28,60,22,45,70,30,55,25,65,40,18,50,35,60,22,45,28].forEach((h,i)=>{
+    const b=document.createElement('div'); b.className='wave-bar';
+    b.style.cssText=`height:${h}%;--wd:${.6+Math.random()*.8}s;--wdl:${i*.05}s`;
+    wf.appendChild(b);
+  });
+  document.querySelectorAll('.wave-bar').forEach(b=>b.style.animationPlayState='paused');
+
+  // Counter — del 10 nov al 1 ene = 52 días exactos
+  const TARGET=52;
+  const el=document.getElementById('nightsNum');
+  new IntersectionObserver(entries=>{
+    if(entries[0].isIntersecting){
+      let c=0; const iv=setInterval(()=>{
+        c+=Math.ceil(TARGET/55);
+        if(c>=TARGET){el.textContent=TARGET;clearInterval(iv);}
+        else el.textContent=c;
+      },28);
+    }
+  },{threshold:.4}).observe(el);
+
+  function togglePlay(btn){
+    const bars=document.querySelectorAll('.wave-bar');
+    const on=btn.getAttribute('data-playing')==='1';
+    btn.setAttribute('data-playing',on?'0':'1');
+    btn.innerHTML=on
+      ?'<svg width="14" height="14" fill="var(--night)" viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg>'
+      :'<svg width="14" height="14" fill="var(--night)" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+    bars.forEach(b=>b.style.animationPlayState=on?'paused':'running');
+  }
+</script>
+</body>
+</html>
